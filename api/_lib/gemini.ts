@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 
-const MODEL = "gemini-helium";
+const MODEL = "gemini-3.5-flash-lite";
 
 let cachedClient: GoogleGenAI | null = null;
 let cachedApiKey: string | null = null;
@@ -253,13 +253,16 @@ function mapGeminiError(error: unknown): Error & { status?: number; code?: strin
 }
 
 async function runWithRetry<T>(fn: () => Promise<T>, retries = 1): Promise<T> {
+  const startedAt = Date.now();
   try {
     return await fn();
   } catch (err) {
+    const elapsedMs = Date.now() - startedAt;
     const status = (err as { status?: number })?.status;
     const isTransient = !status || status >= 500 || status === 429;
-    if (retries > 0 && isTransient) {
-      await new Promise((resolve) => setTimeout(resolve, 650));
+    // Only retry fast transient failures so serverless functions never exceed gateway timeout.
+    if (retries > 0 && isTransient && elapsedMs < 6000) {
+      await new Promise((resolve) => setTimeout(resolve, 450));
       return runWithRetry(fn, retries - 1);
     }
     throw err;
@@ -342,9 +345,6 @@ Core guidelines:
         system_instruction: systemInstruction,
         input: userLines.join("\n"),
         store: false,
-        generation_config: {
-          thinking_level: "low",
-        },
         response_format: {
           type: "text",
           mime_type: "application/json",
@@ -467,9 +467,6 @@ Rules:
         system_instruction: systemInstruction,
         input: lines.join("\n"),
         store: false,
-        generation_config: {
-          thinking_level: "low",
-        },
         response_format: {
           type: "text",
           mime_type: "application/json",
