@@ -9,6 +9,60 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // Lightweight dev-only bridge that invokes the exact same Vercel
+      // serverless handlers under /api during local/preview `vite` dev.
+      // Never bundled into production builds (Vercel serves /api directly).
+      {
+        name: 'vercel-api-dev-bridge',
+        apply: 'serve',
+        async configureServer(server) {
+          const dotenv = await import('dotenv');
+          dotenv.config();
+
+          const routeMap: Record<string, string> = {
+            '/api/health': '/api/health.ts',
+            '/api/gifts/recommend': '/api/gifts/recommend.ts',
+            '/api/gifts/message': '/api/gifts/message.ts',
+          };
+
+          server.middlewares.use(async (req, res, next) => {
+            const rawUrl = req.url || '';
+            const pathname = rawUrl.split('?')[0];
+
+            if (!pathname.startsWith('/api/')) {
+              next();
+              return;
+            }
+
+            const targetModule = routeMap[pathname];
+            if (!targetModule) {
+              res.statusCode = 404;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(
+                JSON.stringify({error: 'API endpoint not found.', code: 'NOT_FOUND'}),
+              );
+              return;
+            }
+
+            try {
+              const mod = await server.ssrLoadModule(targetModule);
+              await mod.default(req, res);
+            } catch (err) {
+              console.error(`[dev-api] ${pathname}`, err);
+              if (!res.headersSent) {
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                res.end(
+                  JSON.stringify({
+                    error: 'Internal server error.',
+                    code: 'INTERNAL_ERROR',
+                  }),
+                );
+              }
+            }
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

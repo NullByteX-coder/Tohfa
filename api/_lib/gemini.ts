@@ -3,23 +3,26 @@ import { GoogleGenAI } from "@google/genai";
 const MODEL = "gemini-helium";
 
 let cachedClient: GoogleGenAI | null = null;
+let cachedApiKey: string | null = null;
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === "" || apiKey === "MY_GEMINI_API_KEY") {
     const err = new Error(
-      "The gifting assistant is not configured with an API key yet. Please add GEMINI_API_KEY in Settings > Secrets."
-    ) as Error & { status?: number; code?: string };
+      "The gifting assistant is not configured with an API key yet. Please add GEMINI_API_KEY in your environment variables."
+    ) as Error & { status?: number; code?: string; retryable?: boolean };
     err.status = 503;
     err.code = "MISSING_API_KEY";
+    err.retryable = false;
     throw err;
   }
 
-  if (!cachedClient) {
+  if (!cachedClient || cachedApiKey !== apiKey) {
     cachedClient = new GoogleGenAI({
       apiKey,
       httpOptions: { headers: { "User-Agent": "aistudio-build" } },
     });
+    cachedApiKey = apiKey;
   }
   return cachedClient;
 }
@@ -232,7 +235,7 @@ function mapGeminiError(error: unknown): Error & { status?: number; code?: strin
 
   if (status === 401 || status === 403 || rawMessage.includes("API_KEY_INVALID") || rawMessage.includes("PERMISSION_DENIED")) {
     const err = new Error(
-      "Unable to reach the Gemini gifting service with the current API key. Please check Settings > Secrets."
+      "Unable to reach the Gemini gifting service with the current API key. Please check GEMINI_API_KEY in your environment variables."
     ) as Error & { status?: number; code?: string; retryable?: boolean };
     err.status = 502;
     err.code = "INVALID_API_KEY";
