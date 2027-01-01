@@ -19,6 +19,7 @@ import {
   persistLastResults,
   persistSavedGifts,
 } from "./utils/storage";
+import { readApiJson } from "./utils/api";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { Toast } from "./components/Toast";
@@ -165,14 +166,10 @@ export default function App() {
           }),
         });
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(
-            data.error || "Unable to generate personalized gift ideas right now."
-          );
-        }
-
-        const payload = data as GiftRecommendationResponse;
+        const payload = await readApiJson<GiftRecommendationResponse>(
+          res,
+          "Unable to generate personalized gift ideas right now."
+        );
         setResultsResponse(payload);
         setSeenGiftNames((prev) =>
           options?.excludePrevious

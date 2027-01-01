@@ -1,4 +1,4 @@
-import type { GiftMessageInput, GiftProfileInput } from "./gemini";
+import type { GiftMessageInput, GiftProfileInput } from "./gemini.js";
 
 function sanitizeString(value: unknown, maxLen: number): string {
   if (typeof value !== "string") return "";

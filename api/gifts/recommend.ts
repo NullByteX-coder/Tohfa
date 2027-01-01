@@ -1,6 +1,6 @@
-import { generateGiftRecommendations } from "../_lib/gemini";
-import { enforceMethod, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../_lib/http";
-import { validateRecommendBody } from "../_lib/validation";
+import { generateGiftRecommendations } from "../_lib/gemini.js";
+import { enforceMethod, readJsonBody, sendJson, type ApiRequest, type ApiResponse } from "../_lib/http.js";
+import { validateRecommendBody } from "../_lib/validation.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!enforceMethod(req, res, "POST")) return;

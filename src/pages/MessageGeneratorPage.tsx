@@ -7,6 +7,7 @@ import {
   WIZARD_OCCASIONS,
 } from "../data/giftingData";
 import { EditorialImage } from "../components/EditorialImage";
+import { readApiJson } from "../utils/api";
 
 interface MessageGeneratorPageProps {
   form: GiftMessageForm;
@@ -51,10 +52,12 @@ export function MessageGeneratorPage({
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Unable to craft your message right now.");
-      }
+      const data = await readApiJson<{
+        cardHeadline?: string;
+        salutation?: string;
+        message: string;
+        signOff?: string;
+      }>(res, "Unable to craft your message right now.");
 
       const nextResult: GiftMessageResult = {
         id: `msg-${Date.now()}`,
