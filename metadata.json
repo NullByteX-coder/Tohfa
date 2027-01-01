@@ -1,0 +1,6 @@
+{
+  "name": "Tohfaa — Thoughtful Gifting, Made Personal",
+  "description": "An AI-powered personalized gifting platform that helps you discover meaningful gifts and write heartfelt messages tailored to your loved ones, occasion, and budget in PKR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-ivory: #FAF8F4;
+  --color-cream: #F4EFE7;
+  --color-beige: #EAE2D6;
+  --color-paper: #FFFFFF;
+  --color-ink: #241F1D;
+  --color-ink-secondary: #594F4A;
+  --color-ink-muted: #726761;
+  --color-burgundy: #6D283A;
+  --color-burgundy-hover: #531D2B;
+  --color-burgundy-soft: #F3E9EC;
+  --color-rose-muted: #A8737A;
+  --color-border-hairline: rgba(36, 31, 29, 0.11);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    outline-color: var(--color-burgundy);
+  }
+}
+
+.hairline-border {
+  border: 1px solid var(--color-border-hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--color-border-hairline);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.card-elevated {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-border-hairline);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-elevated:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -16px rgba(36, 31, 29, 0.16);
+  border-color: rgba(109, 40, 58, 0.24);
+}
+
+@keyframes subtleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: subtleFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #F1ECE4 25%, #F8F5EF 50%, #F1ECE4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .skeleton-shimmer,
+  .card-elevated {
+    animation: none !important;
+    transition: none !important;
+  }
+  .card-elevated:hover {
+    transform: none !important;
+  }
+}
